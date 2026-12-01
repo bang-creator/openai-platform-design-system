@@ -1,0 +1,91 @@
+/* ── 07. Reduced Motion & Accessibility (@layer ds.utilities) ── */
+
+.ds-progress-indicator[data-instant="true"] *,
+.ds-progress-indicator[data-instant="true"] *::before,
+.ds-progress-indicator[data-instant="true"] *::after {
+  transition: none;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .ds-sidebar,
+  .ds-sidebar__brand,
+  .ds-sidebar__brand::before,
+  .ds-sidebar__collapse::before,
+  .ds-sidebar__collapse-glyph,
+  .ds-sidebar__logo-mark,
+  .ds-sidebar__collapse::after,
+  .ds-sidebar__collapse svg,
+  .ds-nav a::before,
+  .ds-nav__item::before,
+  .ds-sidebar .ds-nav__label,
+  .ds-sidebar .ds-nav__icon-line,
+  .ds-sidebar .ds-nav__icon-fill,
+  .ds-sidebar .ds-search-trigger__label,
+  .ds-sidebar .ds-search-trigger__kbd,
+  .ds-sidebar__account::before,
+  .ds-sidebar__account-info,
+  .ds-progress-bar__fill,
+  [data-ds-search-dialog]:not([hidden]) {
+    transition: none !important;
+  }
+  .ds-button__action-spinner,
+  .ds-progress-indicator__halo-track,
+  .ds-progress-step__marker::after,
+  .ds-progress-step__line::before,
+  .ds-progress-step__line::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .ds-progress-bar--indeterminate .ds-progress-bar__fill {
+    animation: none !important;
+    transform: translateX(75%);
+  }
+}
+
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+[data-reduced-motion="true"] .ds-sidebar,
+[data-reduced-motion="true"] .ds-sidebar__brand,
+[data-reduced-motion="true"] .ds-sidebar__brand::before,
+[data-reduced-motion="true"] .ds-sidebar__collapse::before,
+[data-reduced-motion="true"] .ds-sidebar__collapse-glyph,
+[data-reduced-motion="true"] .ds-sidebar__logo-mark,
+[data-reduced-motion="true"] .ds-sidebar__collapse::after,
+[data-reduced-motion="true"] .ds-sidebar__collapse svg,
+[data-reduced-motion="true"] .ds-nav a::before,
+[data-reduced-motion="true"] .ds-nav__item::before,
+[data-reduced-motion="true"] .ds-sidebar .ds-nav__label,
+[data-reduced-motion="true"] .ds-sidebar .ds-nav__icon-line,
+[data-reduced-motion="true"] .ds-sidebar .ds-nav__icon-fill,
+[data-reduced-motion="true"] .ds-sidebar .ds-search-trigger__label,
+[data-reduced-motion="true"] .ds-sidebar .ds-search-trigger__kbd,
+[data-reduced-motion="true"] .ds-sidebar__account::before,
+[data-reduced-motion="true"] .ds-sidebar__account-info,
+[data-reduced-motion="true"] .ds-progress-bar__fill,
+[data-reduced-motion="true"] [data-ds-search-dialog]:not([hidden]) {
+  transition: none !important;
+}
+
+[data-reduced-motion="true"] .ds-button__action-spinner,
+[data-reduced-motion="true"] .ds-progress-indicator__halo-track,
+[data-reduced-motion="true"] .ds-progress-step__marker::after,
+[data-reduced-motion="true"] .ds-progress-step__line::before,
+[data-reduced-motion="true"] .ds-progress-step__line::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+[data-reduced-motion="true"] .ds-progress-bar--indeterminate .ds-progress-bar__fill {
+  animation: none !important;
+  transform: translateX(75%);
+}

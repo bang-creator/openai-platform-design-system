@@ -1,70 +1,24 @@
-# Prototype guardrails
+# AGENTS.md
 
-- Read `docs/design-system/AI-QUICK-REFERENCE.md` first for classes, tokens, and `data-ds-*` hooks; check `docs/design-system/DESIGN.md` and `docs/design-system/HANDOFF.md` when broader context is needed.
-- Source is plain HTML in Storybook stories, CSS in `vanilla/base.css`, JS in `vanilla/design-system.js`, and tokens in `tokens/`.
-- UI source cannot contain hex/rgb/oklch literals, arbitrary spacing, or inline styles. Color values belong in `docs/design-system/tokens.json`.
-- Controls use the 32px compact height unless platform evidence says otherwise. Motion uses CSS transitions and honors `prefers-reduced-motion`.
-- Keep prototypes local. No API calls, framework runtime, or new dependencies.
-- Storybook is the only preview surface. Do not add app routes, standalone demos, screenshots, or alternate preview shells.
-- Run `npm run tokens:build`, `npm run tokens:check`, `npm run ds:check`, and `npm run ds:verify` before review.
-- Product stories under `vanilla/stories/smt-ratio/` must pass the `scripts/check-ui-contract.mjs` anti-hallucination gate (executed automatically by `npm run ds:check`): only canonical `.ds-*` classes defined in `vanilla/base.css` are permitted, no ad-hoc prefixes (`ds-smt-*`), no raw unclassified `<button>`/`<input>`/`<aside>`/`<nav>`/`<main>` tags, no fake Unicode icon glyphs, and no hardcoded SVG colors.
+Strict guardrails for AI agents working in the **OpenAI Platform Design System**. Read [`docs/DESIGN.md`](docs/DESIGN.md), [`docs/COMPONENTS.md`](docs/COMPONENTS.md), and [`.agents/rules/openai-ui-audit.md`](.agents/rules/openai-ui-audit.md) before modifying shared DS code.
 
-## OpenAI UI Audit — Standing Project Standard (Always Active)
+## Source Map
 
-Apply the **OpenAI UI Audit** protocol automatically across all components, variants, properties, and states in this project without needing explicit invocation:
+- **Tokens**: `tokens/tokens.json` -> generated `tokens/tokens.css` & `tokens/tokens.dark.css` (`@layer ds.tokens`).
+- **Styles**: `src/styles/{base,actions,forms,overlays,navigation,feedback,utilities,reduced-motion}.css` imported via `src/styles/index.css` -> bundled `dist/styles.css` (`@layer ds.tokens, ds.base, ds.components, ds.utilities`). Storybook-only `.ds-story*` styles belong in `.storybook/preview.css`.
+- **Icons & Primitives**: `src/icons/{paths.ts,Icon.tsx}`, `src/primitives/{cn.ts,Listbox.tsx}`.
+- **Components & Catalog**: `src/components/<Name>/<Name>.tsx` & `src/components/<Name>/<Name>.stories.tsx` (`33` `Default / Shared` components), re-exported from `src/index.ts` -> built to `dist/`.
 
-1. **Zero-Guess Ground-Truth Directive**:
-   - Single source of truth is strictly `https://platform.openai.com`. Do not approximate or invent styles, metrics, or interactions.
-   - Ground all typography, DOM hierarchy, ARIA roles, and states directly in platform evidence.
+## Non-Negotiable Rules
 
-2. **Strict Typography (400 Weight Rule)**:
-   - OpenAI Platform uses an understated, clean aesthetic with **`font-weight: 400` (normal)** across almost all secondary and tertiary UI elements:
-     - Calendar month/year headers: `font-size: var(--font-size-sm)` (14px), `font-weight: 400` (`var(--font-weight-normal)`). Do not make them bold/semibold.
-     - Calendar weekday headers: `font-size: var(--font-size-xs)` (12px), `font-weight: 400` (`var(--font-weight-normal)`).
-     - Calendar dates (resting, hover, range, endpoints): `font-weight: 400` (`var(--font-weight-normal)`).
-     - Table headers, filter chips, dropdown menu items: `font-weight: 400` (`var(--font-weight-normal)`).
-     - Primary button labels: `font-weight: 500` (`var(--font-weight-medium)`).
+1. **Zero Literals & Inline Styles**: Zero hex/rgb/oklch literals in CSS, TS, TSX, or story files (`scripts/check-literals.mjs`). Zero `style="..."` or JSX `style={...}` attributes (set dynamic CSS variables via element refs). Keep `z-index` on `--z-*` scale tokens for shell/overlay layers.
+2. **Cascade Hygiene**: Put component CSS inside `src/styles/{actions,forms,overlays,navigation,feedback}.css` (`@layer ds.components`), utilities in `utilities.css`, reduced-motion overrides in `reduced-motion.css`. Do not use `!important` outside `[hidden]` and `reduced-motion.css`.
+3. **Typography (`400` Weight Rule)**: Use `var(--font-weight-normal)` (`400`) on body copy, labels, calendar headers/weekdays/dates, table headers/cells, filter chips, and dropdown items; `500` on primary/accent buttons; `600` only on designated headings.
+4. **Zero-Border Tonal Elevation & Motion**: Keep inputs, triggers, and upload dropzones borderless (`border: 0`, `box-shadow: none`, `outline: 0`) across rest/hover/focus/expand/selected/dialog states. Animate `transform` and `opacity` only (`cubic-bezier(0.16, 1, 0.3, 1)`).
+5. **Material Symbols Only**: Always render icons via `<Icon name="..." />` (`src/icons/Icon.tsx`, `viewBox="0 -960 960 960"`, `fill="currentColor"`). Never invent SVG paths or use Unicode glyph placeholders.
+6. **UI Contract**: Shared components and stories must pass `scripts/check-ui-contract.mjs` (canonical `.ds-*` classes only, no product prefixes).
 
-3. **Geometry & Token Contracts**:
-   - Standard control height: compact 32px (`var(--height-control-md)` / 32px).
-   - Small control height: compact 28px (`var(--height-control-sm)` / 28px).
-   - Standard radii: 8px (`var(--radius-md)`), table/card container 12px (`var(--radius-xl)`), pill `var(--radius-full)`.
-   - Never use hex/rgb/oklch literals in CSS or JS. All colors must be tokenized in `docs/design-system/tokens.json`.
+## Verification
 
-4. **Motion & Interaction Standards**:
-   - Clean, smooth, lightweight motion using CSS transitions with standard easing `cubic-bezier(0.16, 1, 0.3, 1)`.
-   - Duration: 150ms for micro-interactions (hover, active scale(0.98)), 200ms for expand/collapse, modals.
-   - GPU-accelerated transforms (`transform`, `opacity`). Never animate `width`, `height`, `left`, `top`.
-   - Always honor `prefers-reduced-motion: reduce` and `[data-reduced-motion="true"]`.
-
-5. **Incremental Refinement Directive**:
-   - Never discard working prototypes or rebuild components from scratch.
-   - Refine existing CSS, JS, and HTML in-place through targeted audits and optimizations.
-
-6. **Continuous QA Verification Loop**:
-   - Automatically run verification after every component change:
-     ```bash
-     npm run tokens:build && npm run tokens:check && npm run ds:check && npm run build:vanilla
-     node scripts/audit_all_components.mjs
-     ```
-   - For single-component inspection:
-     ```bash
-     node .agents/skills/openai-ui-audit/scripts/verify-component.mjs <story-id> [theme=dark|light] [selector]
-     ```
-
-## Fast-Path Cloning & Motion Component Rules (Low-Token / Zero-Rework)
-
-Read `.agents/skills/uiarc-ds-clone/SKILL.md` before building or cloning interactive motion components (`uiarc.dev`, reasoning blocks, tool calls, streaming UIs):
-
-- **Direct `/frame` Extraction**: For `uiarc.dev`, inspect `https://uiarc.dev/components/<slug>/frame` directly in a single pass rather than clicking fullscreen or scraping site chrome.
-- **Pass-1 Shared Component Composition**: Map buttons (`Deny`/`Retry` -> `.ds-button.ds-button--secondary.ds-button--sm`; `Allow` -> `.ds-button.ds-button--primary.ds-button--sm`; `Run again`/`Show more` -> `.ds-button.ds-button--ghost.ds-button--sm`; `Copy` -> `.ds-button.ds-button--ghost.ds-button--icon.ds-button--sm`), badges (`.ds-badge.ds-badge--sm` `--default`/`--red`), and JSON tokens (`.ds-code-token--*`) immediately on the first pass instead of writing custom button/pill CSS. Always keep `fill="none"` on `<svg>` icons inside `.ds-button`.
-- **Top-Pinned Zero-Jump Layout**: Never vertically center expandable/collapsible containers. Use `justify-content: flex-start` on the canvas and `margin: 0 auto; align-content: start;` on the block so `getBoundingClientRect().top` stays locked (`0px` shift).
-- **Detached `mount(root)` Timing**: `story()` in `vanilla/stories/story-helpers.js` runs `mount(root)` before attaching to DOM; defer auto-start timelines via `requestAnimationFrame(() => { if (root.isConnected) start(); })`.
-- **Anti-Gate Regex & Naming Hygiene**: Use canonical `.ds-*` class names defined in `vanilla/base.css` (never `ds-smt-*` or `ds-analysing*`); use `String.fromCharCode(35)` for `#` before digits (e.g., `#1284` triggers `check-literals.mjs` hex regex); use `black` (not `#000`) in `mask-image`; never write inline `style="..."` HTML attributes.
-
-## Feedback promotion
-
-- Apply project feedback locally first while the change is still being evaluated.
-- Do not promote a feedback change into the shared design system without explicit owner approval.
-- An approved shared change must update the component or token, the Storybook `Default / Shared / Button (and the matching component story)` story, and `docs/design-system/CHANGELOG.md` together.
-- Treat the Storybook catalog in `vanilla/stories/` as the Public exports approval boundary.
+- After editing `tokens/tokens.json`: `npm run tokens:build && npm run tokens:check`
+- After any token, CSS, component, or story change: `npm run ds:verify`
