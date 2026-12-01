@@ -2,41 +2,58 @@
   "name": "openai-platform-design-system",
   "version": "0.1.0",
   "private": true,
-  "description": "Token-backed OpenAI Platform design system for plain HTML, CSS, and JavaScript prototypes",
+  "description": "Token-backed OpenAI Platform React & TypeScript Design System",
   "files": [
-    "vanilla",
+    "dist",
     "tokens",
-    "docs/design-system",
-    "scripts",
-    "README.md",
-    "AGENTS.md",
-    "CONTRIBUTING.md"
+    "README.md"
   ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./vanilla/design-system.js",
-    "./styles.css": "./vanilla/design-system.css",
-    "./vanilla.css": "./vanilla/design-system.css",
-    "./vanilla.js": "./vanilla/design-system.js",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
     "./tokens.css": "./tokens/tokens.css",
-    "./tokens.dark.css": "./tokens/tokens.dark.css"
+    "./tokens.dark.css": "./tokens/tokens.dark.css",
+    "./tokens.json": "./tokens/tokens.json"
   },
   "type": "module",
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "build:vanilla": "node scripts/build_vanilla.mjs",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
     "tokens:build": "node scripts/build_tokens.mjs",
     "tokens:check": "node scripts/check_tokens.mjs",
     "ds:check": "node scripts/check-literals.mjs && node scripts/check-ui-contract.mjs",
-    "ds:verify": "npm run tokens:check && npm run ds:check && npm run build:vanilla && npm run build-storybook"
+    "ds:verify": "npm run tokens:check && npm run ds:check && npm run typecheck && npm run build && npm run build-storybook"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
-    "@storybook/html-vite": "10.6.7",
+    "@storybook/react-vite": "^10.6.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "chrome-devtools-mcp": "^1.13.0",
     "dembrandt": "^0.39.2",
     "playwright": "^1.65.0",
     "pngjs": "^7.0.0",
-    "storybook": "10.6.7"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "10.6.7",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "cmdk": "^1.1.1",
+    "radix-ui": "^1.8.1",
+    "react-day-picker": "^10.0.2"
   }
 }

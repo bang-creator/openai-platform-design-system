@@ -20,7 +20,7 @@ Every component must satisfy **all 101 criteria across 11 foundational categorie
 > 1. **Locate on Live Platform First**: Never attempt to approximate or recreate a component purely from visual appearance in a screenshot. You MUST determine where that component resides on `https://platform.openai.com` (e.g., Usage filter at `/usage`, API keys management at `/api-keys`, storage buckets at `/storage`, project/org settings at `/settings`).
 > 2. **Extract Authentic Platform Design Contracts**:
 >    - Determine the exact DOM structure, hierarchy, and ARIA roles used by OpenAI Platform.
->    - Map styling to verified design tokens from `docs/design-system/tokens.json`.
+>    - Map styling to verified design tokens from `tokens/tokens.json`.
 > 3. **Strict Typography Ground-Truth (Full 400 Weight Rule)**:
 >    - OpenAI Platform uses an understated, clean aesthetic with **`font-weight: 400` (normal)** across almost all secondary and tertiary UI elements:
 >      - Calendar month/year headers: `font-size: var(--font-size-sm)` (14px), **`font-weight: 400`** (`var(--font-weight-normal)`). Do NOT make them bold/semibold.
@@ -28,7 +28,7 @@ Every component must satisfy **all 101 criteria across 11 foundational categorie
 >      - Calendar date numbers (resting, hovered, in-range, and start/end endpoints): `font-size: var(--font-size-xs)` (12px/13px), **`font-weight: 400`** (`var(--font-weight-normal)`). Start and end date circles use solid background pills but retain **font-weight: 400**.
 >      - Filter and preset menu items: `font-size: var(--font-size-sm)` (14px), **`font-weight: 400`** (`var(--font-weight-normal)`) for both inactive and active states.
 > 4. **Color & Elevation Contracts**:
->    - Popover surface: `var(--color-semantic-background-menu)` / `var(--color-semantic-background-surface-elevated)` with `var(--color-semantic-border-subtle)` and `var(--shadow-menu)`.
+>    - Popover surface: `var(--color-semantic-background-menu)` / `var(--color-semantic-background-surface-elevated)` with `border: 0` tonal elevation and `var(--shadow-float)` / `var(--shadow-menu)`.
 >    - Date range selection strip: continuous connected track with tokenized selection background (dark: `#414141` / `var(--color-primitive-gray-400)`, light: `var(--color-primitive-gray-100)`).
 >    - Selected endpoints: circular badge (`var(--color-primitive-gray-1000)` bg, `var(--color-primitive-gray-0)` text).
 >    - Disabled future dates: `opacity: 0.35` with `var(--color-semantic-text-tertiary)` and `cursor: not-allowed`.
@@ -219,8 +219,8 @@ Use `get_css_styles` or `evaluate_script` through the `chrome-devtools-plugin` t
 ## 3. Strict Verification & Sign-off Checklist
 
 Before approving any component clone:
-1. **Source of Truth Check**: If tokens on platform differ from `tokens.json`, update `docs/design-system/tokens.json` first, run `npm run tokens:build`.
-2. **Zero Color Literals**: Run `npm run ds:check` (0 inline styles, 0 hex/rgb literals in `vanilla/`).
+1. **Source of Truth Check**: If tokens on platform differ from `tokens.json`, update `tokens/tokens.json` first, run `npm run tokens:build`.
+2. **Zero Color Literals**: Run `npm run ds:check` (0 inline styles, 0 hex/rgb/oklch literals in `src/`).
 3. **No Dummy State Stories**: Component story file must organize stories by **Variants & Properties** (`Default`, `Small`, `Pill`, `Block`, `WithIcons`, `Ghost`). All states (resting, hover, focus, active, disabled) must be demonstrated **interactively via behavior**.
 4. **Full Verification Pipeline**: `npm run ds:verify` must exit with code 0.
 5. **Interactive Browser QA**: Subagent navigates to Storybook, clicks options, triggers keyboard navigation, inspects hover styles and computed font-weight, capturing before/after screenshots.
@@ -256,5 +256,5 @@ To run automated assertions on any story:
 node .agents/skills/openai-ui-audit/scripts/verify-component.mjs <story-id> [theme=dark|light] [selector]
 
 # Full design system check
-npm run tokens:check && npm run ds:check && npm run build:vanilla
+npm run tokens:check && npm run ds:check && npm run typecheck && npm run build
 ```

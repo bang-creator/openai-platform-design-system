@@ -13,14 +13,19 @@ function walkFiles(dir, filter) {
   return out;
 }
 
-// 1. Collect all canonical .ds-* class definitions from vanilla/base.css
-const baseCss = fs.readFileSync('vanilla/base.css', 'utf8');
+// 1. Collect all canonical .ds-* class definitions from src/styles/*.css
+const styleDir = path.join('src', 'styles');
+const styleFiles = fs.existsSync(styleDir)
+  ? fs.readdirSync(styleDir).filter((f) => f.endsWith('.css')).sort()
+  : [];
+const baseCss = styleFiles
+  .map((f) => fs.readFileSync(path.join(styleDir, f), 'utf8'))
+  .join('\n');
 const definedDsClasses = new Set(baseCss.match(/\.ds-[a-zA-Z0-9_-]+/g)?.map((s) => s.slice(1)) || []);
 
-// 2. Forbid ad-hoc product prefixes anywhere in vanilla/
-const vanillaFiles = walkFiles('vanilla', (f) => /\.(js|html|css)$/.test(f));
-for (const file of vanillaFiles) {
-  if (file.endsWith('/design-system.css') || file.endsWith('\\design-system.css')) continue;
+// 2. Forbid ad-hoc product prefixes anywhere in src/
+const srcFiles = walkFiles('src', (f) => /\.(ts|tsx|css)$/.test(f));
+for (const file of srcFiles) {
   const source = fs.readFileSync(file, 'utf8');
   if (/\bds-smt-[a-zA-Z0-9_-]*/.test(source)) {
     errors.push(`${file}: forbidden ad-hoc prefix "ds-smt-*" (use canonical .ds-* design system classes)`);
@@ -30,74 +35,49 @@ for (const file of vanillaFiles) {
   }
 }
 
-// 3. Validate product stories (vanilla/stories/smt-ratio/**) and shared sidebar story
-const guardedStories = [
-  ...walkFiles('vanilla/stories/smt-ratio', (f) => f.endsWith('.stories.js')),
-  ...(fs.existsSync('vanilla/stories/shared/sidebar.stories.js') ? ['vanilla/stories/shared/sidebar.stories.js'] : []),
-];
+// 3. Validate shared React components & stories (src/components/**)
+const componentFiles = walkFiles('src/components', (f) => /\.(tsx)$/.test(f));
 
 const FAKE_UNICODE_ICONS = /[⌂↶◇☰🔍⚙]/;
 const HARDCODED_SVG_COLORS = /\b(?:fill|stroke)\s*=\s*["']\s*(?:white|black|#[0-9a-fA-F]{3,8})\s*["']/i;
-const ALLOWED_NON_DS_CLASSES = new Set(['is-active', 'is-disabled']);
 
-for (const file of guardedStories) {
+for (const file of componentFiles) {
   const source = fs.readFileSync(file, 'utf8');
-  const isProductStory = file.includes('smt-ratio');
+  const normalized = file.replace(/\\/g, '/');
 
   // 3a. No fake Unicode glyph icons or hardcoded SVG colors
   if (FAKE_UNICODE_ICONS.test(source)) {
-    errors.push(`${file}: fake Unicode icon glyph detected; use canonical inline <svg> from platform evidence`);
+    errors.push(`${file}: fake Unicode icon glyph detected; use Material Symbols via src/icons/Icon.tsx`);
   }
   if (HARDCODED_SVG_COLORS.test(source)) {
     errors.push(`${file}: hardcoded SVG fill/stroke color detected; use fill="currentColor" or stroke="currentColor"`);
   }
 
-  // 3b. Verify every class="..." in template markup uses defined ds-* classes
-  const classAttrRegex = /\bclass\s*=\s*"([^"]+)"/g;
-  let m;
-  while ((m = classAttrRegex.exec(source)) !== null) {
-    const tokens = m[1].trim().split(/\s+/).filter(Boolean);
-    for (const cls of tokens) {
-      if (cls.includes('${')) continue;
-      if (cls.startsWith('ds-')) {
-        if (!definedDsClasses.has(cls)) {
-          errors.push(`${file}: unknown design-system class "${cls}" (not defined in vanilla/base.css)`);
-        }
-      } else if (isProductStory && !ALLOWED_NON_DS_CLASSES.has(cls)) {
-        errors.push(`${file}: invented non-DS class "${cls}" (only canonical .ds-* classes allowed)`);
+  // 3b. Sidebar ground-truth component anatomy & class check
+  if (normalized.endsWith('src/components/Sidebar/Sidebar.tsx')) {
+    const attrClassTokens = Array.from(source.matchAll(/\bclassName\s*=\s*"([^"]+)"/g)).flatMap((m) =>
+      m[1].trim().split(/\s+/),
+    );
+    const cnClassTokens = Array.from(source.matchAll(/['"](ds-[a-zA-Z0-9_-]+)['"]/g)).map((m) => m[1]);
+    for (const cls of new Set([...attrClassTokens, ...cnClassTokens])) {
+      if (cls.startsWith('ds-') && !definedDsClasses.has(cls)) {
+        errors.push(`${file}: unknown design-system class "${cls}" (not defined in src/styles/*.css)`);
       }
     }
-  }
-
-  // 3c. Every interactive/landmark HTML tag must carry a canonical ds-* class
-  if (isProductStory) {
-    const tagRegex = /<(button|input|select|textarea|aside|nav|main)\b([^>]*)>/gi;
-    while ((m = tagRegex.exec(source)) !== null) {
-      const tag = m[1].toLowerCase();
-      const attrs = m[2] || '';
-      const clsMatch = attrs.match(/\bclass\s*=\s*"([^"]*)"/);
-      if (!clsMatch || !/\bds-[a-zA-Z0-9_-]+/.test(clsMatch[1])) {
-        errors.push(`${file}: raw <${tag}> without canonical .ds-* class`);
-      }
-    }
-  }
-
-  // 3d. Sidebar Ground-Truth Anatomy Contract
-  if (isProductStory && /\bds-sidebar\b/.test(source)) {
     const requiredSidebarTokens = [
       'ds-shell',
       'ds-sidebar',
       'ds-sidebar__header',
       'ds-sidebar__brand',
       'ds-sidebar__collapse',
-      'ds-search-trigger',
+      'ds-sidebar__search',
       'ds-nav',
       'ds-nav__item',
       'ds-sidebar__footer',
-      'ds-menu--top',
       'ds-sidebar__account',
       'ds-avatar',
       'ds-main',
+      'ds-cmd-palette',
     ];
     for (const token of requiredSidebarTokens) {
       if (!new RegExp(`\\b${token}\\b`).test(source)) {
@@ -107,6 +87,9 @@ for (const file of guardedStories) {
     if (/\bds-sidebar__account-more\b/.test(source)) {
       errors.push(`${file}: hallucinated ".ds-sidebar__account-more" element (not present on platform.openai.com)`);
     }
+  }
+
+  if (normalized.endsWith('src/components/Sidebar/Sidebar.stories.tsx')) {
     const exports = Array.from(source.matchAll(/export\s+const\s+([A-Za-z0-9_]+)/g)).map((x) => x[1]);
     if (exports.length !== 1 || exports[0] !== 'Default') {
       errors.push(`${file}: sidebar story must export only "Default" (found: ${exports.join(', ') || 'none'})`);
@@ -114,30 +97,22 @@ for (const file of guardedStories) {
   }
 }
 
-// 4. Verify SVG assets in vanilla/assets/ use theme-aware colors (no hardcoded white/black/hex)
-for (const svgFile of walkFiles('vanilla/assets', (f) => f.endsWith('.svg'))) {
-  const source = fs.readFileSync(svgFile, 'utf8');
-  if (HARDCODED_SVG_COLORS.test(source)) {
-    errors.push(`${svgFile}: hardcoded SVG fill/stroke color detected; use currentColor`);
-  }
-}
-
-// 5. Sidebar CSS Ground-Truth Contract in vanilla/base.css
+// 4. Sidebar CSS Ground-Truth Contract in src/styles/navigation.css
 const sidebarRuleCount = (baseCss.match(/^\.ds-sidebar\s*\{/gm) || []).length;
-if (sidebarRuleCount !== 1 || /\/\*\s*SMT Ratio application shell\s*\*\//.test(baseCss)) {
-  errors.push(`vanilla/base.css: expected exactly 1 canonical .ds-sidebar rule without duplicate override blocks (found ${sidebarRuleCount})`);
+if (sidebarRuleCount !== 1) {
+  errors.push(`src/styles/*.css: expected exactly 1 canonical .ds-sidebar rule (found ${sidebarRuleCount})`);
 }
 if (!/^\.ds-sidebar\s*\{[^}]*color\s*:\s*var\(--color-semantic-text-sidebar\)/m.test(baseCss)) {
-  errors.push('vanilla/base.css: .ds-sidebar must use color:var(--color-semantic-text-sidebar)');
+  errors.push('src/styles/*.css: .ds-sidebar must use color:var(--color-semantic-text-sidebar)');
 }
 if (!/^\.ds-sidebar__collapse\s*\{[^}]*color\s*:\s*var\(--color-semantic-text-sidebar-secondary\)/m.test(baseCss)) {
-  errors.push('vanilla/base.css: .ds-sidebar__collapse must use color:var(--color-semantic-text-sidebar-secondary)');
+  errors.push('src/styles/*.css: .ds-sidebar__collapse must use color:var(--color-semantic-text-sidebar-secondary)');
 }
 if (/\.ds-nav__item\s+svg\s*\{[^}]*(?:fill\s*:\s*none|stroke\s*:\s*currentColor)/i.test(baseCss)) {
-  errors.push('vanilla/base.css: .ds-nav__item svg must not force fill:none or stroke:currentColor');
+  errors.push('src/styles/*.css: .ds-nav__item svg must not force fill:none or stroke:currentColor');
 }
 if (!/^\.ds-avatar\s*\{[^}]*width\s*:\s*24px\s*;\s*height\s*:\s*24px/m.test(baseCss)) {
-  errors.push('vanilla/base.css: .ds-avatar must enforce 24x24px platform dimensions');
+  errors.push('src/styles/*.css: .ds-avatar must enforce 24x24px platform dimensions');
 }
 
 if (errors.length) {

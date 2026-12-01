@@ -1,56 +1,62 @@
 # OpenAI Platform Design System
 
-Token-backed UI for interface prototyping with plain HTML, CSS, and JavaScript. No React app, router, runtime framework, or API client. Storybook is the only preview surface.
+Token-backed OpenAI Platform UI library built with **React + TypeScript** on accessible headless primitives (`radix-ui`, `react-day-picker`, `cmdk`) and layered CSS for Dark and Light mode interfaces (`33` `Default / Shared` components).
 
-## Start
+## Quick Start
 
 ```bash
 npm install
 npm run storybook
 ```
 
-Open:
+Open `http://127.0.0.1:6006` to inspect all `33` `Default / Shared` components across Dark and Light themes.
+
+## Repository Layout
 
 ```text
-http://127.0.0.1:6006
+tokens/             # Single token source (tokens.json) + generated CSS tokens (@layer ds.tokens)
+src/
+  styles/           # Modular @layer CSS (base, actions, forms, overlays, navigation, feedback, utilities, reduced-motion)
+  icons/            # Material Symbols path registry (paths.ts) & <Icon /> component
+  primitives/       # Shared internal helpers (cn, Listbox)
+  components/       # 33 React + TypeScript components and *.stories.tsx files
+  index.ts          # Public ESM entry point
+dist/               # Built library output (index.js, index.d.ts, styles.css)
+docs/
+  DESIGN.md         # Visual contract, typography, elevation, @layer & --z-* spec
+  COMPONENTS.md     # Setup, tokens, 33-component reference, headless architecture
+  CHANGELOG.md      # Release history
+scripts/            # Token build/check, literal & UI contract gates
 ```
 
-The Storybook tree is the shared review surface for every component, state, token decision, and motion hook. Start at `Default/Shared` for the shared components, then compare `Default/Application` and `SMT Ratio/Application`.
+## Usage & CSS Cascade
 
-## Use in a plain HTML project
-
-Copy or package these files:
-
-- `vanilla/design-system.css`
-- `vanilla/design-system.js`
-- `tokens/tokens.css`
-- `tokens/tokens.dark.css`
-
-```html
-<link rel="stylesheet" href="./design-system.css">
-<script type="module" src="./design-system.js"></script>
+```tsx
+import { Button, Dropdown } from 'openai-platform-design-system';
+import 'openai-platform-design-system/styles.css';
 ```
 
-Use the `ds-*` classes and `data-ds-*` attributes shown in the Storybook catalog. No npm dependency is required at runtime.
+You can also import `./tokens.css` + `./tokens.dark.css` individually. All CSS is organized under:
 
-## Theme
-
-```html
-<html data-theme="dark">
+```css
+@layer ds.tokens, ds.base, ds.components, ds.utilities;
 ```
 
-Use `data-theme="light"` for light mode. Dark mode is the primary reference.
+Base resets use low-specificity `:where([data-theme], .ds-root)` selectors so host applications are not unexpectedly overridden. Set `data-theme="dark"` (primary) or `data-theme="light"` on `<html>` (or wrap a container with `.ds-root`).
 
-## Token workflow
+## Scripts & Verification
 
 ```bash
-npm run tokens:build
-npm run tokens:check
-npm run build:vanilla
+npm run tokens:build   # Regenerate tokens/tokens.css & tokens/tokens.dark.css from tokens/tokens.json
+npm run tokens:check   # Validate core token invariants and @layer tokens declaration
+npm run ds:check       # Enforce 0 inline styles, 0 color literals, and shared UI contracts
+npm run typecheck      # Run TypeScript compiler checks (tsc --noEmit)
+npm run build          # Build dist/index.js, dist/styles.css, and .d.ts declarations
+npm run ds:verify      # Full gate: tokens:check + ds:check + typecheck + build + build-storybook
 ```
 
-Edit `docs/design-system/tokens.json`, regenerate `tokens/`, then review the catalog.
+## Contribution Flow
 
-## Feedback workflow
-
-Product feedback becomes a shared DS change only after owner approval. Update the CSS/JS/token source, the Storybook catalog, and `docs/design-system/CHANGELOG.md` together. Fast AI lookup lives in `docs/design-system/AI-QUICK-REFERENCE.md`; rules live in `AGENTS.md`; the cross-project handoff is in `docs/design-system/HANDOFF.md`; the parallel-AI workflow is in `docs/design-system/AI-HANDOFF.md`.
+- Create a focused branch (`git switch -c feat/<short-name>`), never force-push `main`, and avoid committing build output (`dist/`, `storybook-static/`), temporary screenshots, or product-only experiments into shared `src/components/`.
+- Run `npm run ds:verify` before opening a PR, and update [`docs/CHANGELOG.md`](docs/CHANGELOG.md) when changing shared tokens or component contracts.
+- For full visual specs and component contracts, read [`docs/DESIGN.md`](docs/DESIGN.md) and [`docs/COMPONENTS.md`](docs/COMPONENTS.md).
