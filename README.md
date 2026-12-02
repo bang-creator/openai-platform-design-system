@@ -9,7 +9,7 @@ npm install
 npm run storybook
 ```
 
-Open `http://127.0.0.1:6006` to inspect all `33` `Default / Shared` components across Dark and Light themes.
+Open `http://127.0.0.1:6007` to inspect all `33` `Default / Shared` components across Dark and Light themes.
 
 ## Repository Layout
 

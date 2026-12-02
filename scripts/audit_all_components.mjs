@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 
-const STORYBOOK_BASE = 'http://127.0.0.1:6006';
+const STORYBOOK_BASE = 'http://127.0.0.1:6007';
 
 // All Default / Shared stories to audit systematically (33 components)
 const STORIES_TO_AUDIT = [

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Checkbox as RadixCheckbox } from 'radix-ui';
 import { cn } from '../../primitives/cn';
 
@@ -31,17 +31,23 @@ export function Checkbox({
   label,
   className,
 }: CheckboxProps) {
+  const [internalChecked, setInternalChecked] = useState<CheckedState>(defaultChecked ?? false);
+  const currentChecked = checked !== undefined ? checked : internalChecked;
+
   return (
     <label
       className={cn('ds-checkbox', className)}
       data-disabled={disabled ? 'true' : undefined}
-      data-indeterminate={checked === 'indeterminate' || defaultChecked === 'indeterminate' ? 'true' : undefined}
+      data-indeterminate={currentChecked === 'indeterminate' ? 'true' : undefined}
     >
       <RadixCheckbox.Root
         id={id}
         checked={checked}
         defaultChecked={defaultChecked}
-        onCheckedChange={onCheckedChange}
+        onCheckedChange={(next) => {
+          if (checked === undefined) setInternalChecked(next);
+          onCheckedChange?.(next);
+        }}
         disabled={disabled}
         required={required}
         name={name}

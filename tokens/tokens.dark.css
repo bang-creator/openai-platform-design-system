@@ -33,7 +33,7 @@
   --color-semantic-background-surface: #212121;
   --color-semantic-background-surface-elevated: #303030;
   --color-semantic-background-surface-secondary: #303030;
-  --color-semantic-background-sidebar: #131313;
+  --color-semantic-background-sidebar: #181818;
   --color-semantic-background-sidebar-active: #212121;
   --color-semantic-background-segmented: #0d0d0d;
   --color-semantic-background-segmented-thumb: #303030;
@@ -41,7 +41,7 @@
   --color-semantic-background-menu: #303030;
   --color-semantic-background-menu-hover: #393939;
   --color-semantic-background-menu-danger-hover: #3d1f1f;
-  --color-semantic-text-primary: #fff;
+  --color-semantic-text-primary: #ececec;
   --color-semantic-text-secondary: #b9b9b9;
   --color-semantic-text-tertiary: #8f8f8f;
   --color-semantic-text-inverse: #0d0d0d;
@@ -62,7 +62,7 @@
   --color-semantic-chart-series-muted: #8f8f8f;
   --color-semantic-chart-threshold: #fa423e;
   --color-semantic-date-picker-range-background: #414141;
-  --color-semantic-date-picker-range-text: #ffffff;
+  --color-semantic-date-picker-range-text: #ececec;
   --color-semantic-date-picker-preset-active-background: #414141;
   --color-semantic-button-ultra-background: #0285ff;
   --color-semantic-button-ultra-background-hover: #0169cc;
@@ -71,8 +71,8 @@
   --color-semantic-button-danger-solid-background-hover: #ba2623;
   --color-semantic-button-danger-solid-text: #ffffff;
   --color-semantic-button-danger-soft-hover-background: #3d1f1f;
-  --color-semantic-button-secondary-background: #4d4d4d;
-  --color-semantic-button-secondary-background-hover: #5d5d5d;
+  --color-semantic-button-secondary-background: #303030;
+  --color-semantic-button-secondary-background-hover: #393939;
   --color-semantic-button-secondary-border: transparent;
   --color-semantic-table-header-background: #181818;
   --color-semantic-table-row-hover-background: #282828;
@@ -144,7 +144,7 @@
   --color-semantic-stepper-halo: color-mix(in srgb, var(--color-semantic-text-primary) 20%, transparent);
   --color-semantic-stepper-idle-marker: #303030;
   --color-semantic-stepper-line-background: color-mix(in srgb, var(--color-semantic-border-default) 45%, var(--color-semantic-background-surface-secondary));
-  --shadow-float: 0 20px 44px -8px rgb(0 0 0 / 0.76), 0 0 0 1px rgb(255 255 255 / 0.08);
+  --shadow-float: 0 10px 15px -3px rgb(0 0 0 / 0.2), 0 4px 6px -4px rgb(0 0 0 / 0.2);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -181,7 +181,7 @@
   --color-semantic-background-surface: #212121;
   --color-semantic-background-surface-elevated: #303030;
   --color-semantic-background-surface-secondary: #303030;
-  --color-semantic-background-sidebar: #131313;
+  --color-semantic-background-sidebar: #181818;
   --color-semantic-background-sidebar-active: #212121;
   --color-semantic-background-segmented: #0d0d0d;
   --color-semantic-background-segmented-thumb: #303030;
@@ -189,7 +189,7 @@
   --color-semantic-background-menu: #303030;
   --color-semantic-background-menu-hover: #393939;
   --color-semantic-background-menu-danger-hover: #3d1f1f;
-  --color-semantic-text-primary: #fff;
+  --color-semantic-text-primary: #ececec;
   --color-semantic-text-secondary: #b9b9b9;
   --color-semantic-text-tertiary: #8f8f8f;
   --color-semantic-text-inverse: #0d0d0d;
@@ -210,7 +210,7 @@
   --color-semantic-chart-series-muted: #8f8f8f;
   --color-semantic-chart-threshold: #fa423e;
   --color-semantic-date-picker-range-background: #414141;
-  --color-semantic-date-picker-range-text: #ffffff;
+  --color-semantic-date-picker-range-text: #ececec;
   --color-semantic-date-picker-preset-active-background: #414141;
   --color-semantic-button-ultra-background: #0285ff;
   --color-semantic-button-ultra-background-hover: #0169cc;
@@ -219,8 +219,8 @@
   --color-semantic-button-danger-solid-background-hover: #ba2623;
   --color-semantic-button-danger-solid-text: #ffffff;
   --color-semantic-button-danger-soft-hover-background: #3d1f1f;
-  --color-semantic-button-secondary-background: #4d4d4d;
-  --color-semantic-button-secondary-background-hover: #5d5d5d;
+  --color-semantic-button-secondary-background: #303030;
+  --color-semantic-button-secondary-background-hover: #393939;
   --color-semantic-button-secondary-border: transparent;
   --color-semantic-table-header-background: #181818;
   --color-semantic-table-row-hover-background: #282828;
@@ -292,7 +292,7 @@
   --color-semantic-stepper-halo: color-mix(in srgb, var(--color-semantic-text-primary) 20%, transparent);
   --color-semantic-stepper-idle-marker: #303030;
   --color-semantic-stepper-line-background: color-mix(in srgb, var(--color-semantic-border-default) 45%, var(--color-semantic-background-surface-secondary));
-  --shadow-float: 0 20px 44px -8px rgb(0 0 0 / 0.76), 0 0 0 1px rgb(255 255 255 / 0.08);
+  --shadow-float: 0 10px 15px -3px rgb(0 0 0 / 0.2), 0 4px 6px -4px rgb(0 0 0 / 0.2);
   }
 }
 }

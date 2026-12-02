@@ -18,6 +18,15 @@ Strict guardrails for AI agents working in the **OpenAI Platform Design System**
 5. **Material Symbols Only**: Always render icons via `<Icon name="..." />` (`src/icons/Icon.tsx`, `viewBox="0 -960 960 960"`, `fill="currentColor"`). Never invent SVG paths or use Unicode glyph placeholders.
 6. **UI Contract**: Shared components and stories must pass `scripts/check-ui-contract.mjs` (canonical `.ds-*` classes only, no product prefixes).
 
+## Strict Surgical Edit & Clean Code Policy
+
+1. **Strict Scope Lock**: Modify ONLY the files, components, selectors, and lines explicitly requested by the user. Never touch unrelated modules, stories, configs, comments, or formatting.
+2. **Preserve Optimized Architecture**: Treat the existing codebase structure, public APIs, token pipeline, and CSS cascade architecture as already optimized. Do NOT refactor, reorganize, or alter working code outside the requested target.
+3. **Minimal Surgical Diff**: Apply the narrowest possible fix at the exact responsible layer. If resolving an issue requires modifying an unmentioned file or shared contract, stop and ask for explicit confirmation first.
+4. **Zero Code Clutter**: Produce clean, minimal diffs with zero dead code, unused imports/variables/selectors, redundant overrides, defensive shims, debug logs, or leftover scratch files.
+5. **Convention & Contract Fidelity**: Reuse existing helpers, design tokens, `@layer` boundaries, and naming conventions without introducing duplicate or parallel patterns.
+6. **Clean Diff Verification**: Review the final diff before finishing to guarantee 100% of changes map directly to the user's request and leave no unintended side effects.
+
 ## Verification
 
 - After editing `tokens/tokens.json`: `npm run tokens:build && npm run tokens:check`

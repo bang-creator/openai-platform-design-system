@@ -22,7 +22,7 @@ const storyId = process.argv[2] || 'default-shared-date-picker--default';
 const theme = process.argv[3] || 'dark';
 const targetSelector = process.argv[4] || '.ds-date-picker, .ds-button, .ds-input, [data-ds-date-picker]';
 
-const STORYBOOK_BASE = process.env.STORYBOOK_BASE || 'http://127.0.0.1:6006';
+const STORYBOOK_BASE = process.env.STORYBOOK_BASE || 'http://127.0.0.1:6007';
 const url = `${STORYBOOK_BASE}/iframe.html?id=${encodeURIComponent(storyId)}`;
 
 console.log(`[OpenAI UI Audit] Inspecting Story: ${storyId}`);

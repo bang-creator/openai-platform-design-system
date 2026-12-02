@@ -7,5 +7,5 @@ cd "$DS_DIR" || exit 1
 npm run storybook &
 PID=$!
 sleep 4
-open "http://127.0.0.1:6006"
+open "http://127.0.0.1:6007"
 wait "$PID"

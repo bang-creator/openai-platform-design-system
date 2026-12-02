@@ -250,6 +250,7 @@
   --font-size-3xs: .5rem;
   --font-size-2xs: .625rem;
   --font-size-xs: .75rem;
+  --font-size-compact: .8125rem;
   --font-size-sm: .875rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.125rem;
@@ -296,7 +297,7 @@
   --shadow-lg: 0 4px 8px -2px rgb(0 0 0 / 0.1);
   --shadow-thumb: 0 1px 4px -1px rgb(0 0 0 / 0.2);
   --shadow-menu: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1), 0 0 0 1px rgb(0 0 0 / 0.08);
-  --shadow-float: 0 16px 36px -8px rgb(0 0 0 / 0.12), 0 4px 10px -2px rgb(0 0 0 / 0.05), 0 0 0 1px rgb(0 0 0 / 0.06);
+  --shadow-float: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --motion-duration-basic: 150ms;
   --motion-duration-moderate: 300ms;
   --motion-duration-reveal: 800ms;
